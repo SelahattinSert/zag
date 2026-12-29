@@ -1,5 +1,12 @@
 # @zag-js/dom-query
 
+## 1.50.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Minor Changes

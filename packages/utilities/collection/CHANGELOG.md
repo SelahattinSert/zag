@@ -1,5 +1,15 @@
 # @zag-js/collection
 
+## 1.50.1
+
+### Patch Changes
+
+- [`62a04e1`](https://github.com/chakra-ui/zag/commit/62a04e19e59ccc9d9584eb8cd31d4a6dc89f62cd) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - Fix Select and Listbox typeahead skipping accented labels such as
+  `İzmir` and `Évora`.
+- Updated dependencies []:
+  - @zag-js/utils@1.50.1
+
 ## 1.50.0
 
 ### Minor Changes

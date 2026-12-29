@@ -1,5 +1,18 @@
 # @zag-js/carousel
 
+## 1.50.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/types@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/focus-visible@1.50.1
+  - @zag-js/scroll-snap@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

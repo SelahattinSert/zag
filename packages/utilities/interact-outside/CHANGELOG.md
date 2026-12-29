@@ -1,5 +1,13 @@
 # @zag-js/interact-outside
 
+## 1.50.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/utils@1.50.1
+  - @zag-js/dom-query@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @zag-js/date-utils
 
+## 1.50.1
+
+### Patch Changes
+
+- [`1b3d9c6`](https://github.com/chakra-ui/zag/commit/1b3d9c6fa2f97193945e566a7cfaa83e79ee3376) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - Fix Date Picker rejecting typed dates or changing the selected
+  date on blur in `it-CH`, `te`, `bg`, and `mk`.
+
 ## 1.50.0
 
 No changes in this release.
