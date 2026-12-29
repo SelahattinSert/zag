@@ -972,6 +972,19 @@ test.describe("date-input [granularity cycle]", () => {
     await I.seeSegmentText("dayPeriod", "AM")
   })
 
+  test("[locale] typing 'ös' on dayPeriod sets PM in Turkish, where AM also starts with 'ö'", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "tr-TR")
+    await I.controls.select("granularity", "minute")
+    await I.controls.select("hourCycle", "12")
+
+    await I.focusSegment("dayPeriod")
+    await I.type("ö")
+    await I.seeSegmentText("dayPeriod", "ÖÖ")
+    await I.type("s")
+    await I.seeSegmentText("dayPeriod", "ÖS")
+  })
+
   test("[granularity] switching to minute granularity allows ArrowUp/ArrowDown to toggle dayPeriod", async () => {
     await I.clickControls()
     await I.controls.select("granularity", "minute")

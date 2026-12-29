@@ -13,6 +13,7 @@ import * as dom from "./date-input.dom"
 import type { DateInputApi, DateInputService, SegmentProps, SegmentState } from "./date-input.types"
 import { getLocaleSeparator, isValidCharacter } from "@zag-js/date-utils"
 import { getSegmentLabel, PAGE_STEP } from "./utils/segments"
+import { isTextSegment } from "./utils/text-segment"
 import { getGroupOffset } from "./utils/validity"
 
 export function connect<T extends PropTypes>(service: DateInputService, normalize: NormalizeProps<T>): DateInputApi<T> {
@@ -79,7 +80,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
       if (focused && enteredKeys && index === activeIndex && activeSegmentIndex >= 0) {
         const localActiveSegmentIndex = activeSegmentIndex - getGroupOffset(allSegments, index)
         return segments.map((segment, index) => {
-          if (index !== localActiveSegmentIndex) return segment
+          if (index !== localActiveSegmentIndex || isTextSegment(segment)) return segment
           return { ...segment, text: enteredKeys, isPlaceholder: false }
         })
       }
@@ -311,9 +312,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
           }
 
           // For dayPeriod and era segments, accept letter input (a/p for AM/PM, etc.)
-          const isTextSegment = segment.type === "dayPeriod" || segment.type === "era"
-
-          if (data && (isTextSegment || isValidCharacter(data, separator, locale))) {
+          if (data && (isTextSegment(segment) || isValidCharacter(data, separator, locale))) {
             event.preventDefault()
             send({ type: "SEGMENT.INPUT", segment, input: data })
           } else {

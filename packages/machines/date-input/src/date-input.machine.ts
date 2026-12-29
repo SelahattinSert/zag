@@ -420,6 +420,7 @@ export const machine = createMachine<DateInputSchema>({
 
         // dayPeriod: toggle AM/PM
         if (type === "dayPeriod") {
+          context.set("enteredKeys", "")
           const cleared = displayValue.clear(type)
           setDisplayValue(params, index, cleared)
           if (cleared.isCleared(allSegmentTypes)) commitClear(params, index)
@@ -435,6 +436,13 @@ export const machine = createMachine<DateInputSchema>({
         }
 
         const enteredKeys = context.get("enteredKeys")
+
+        // era: typed letters only narrow down the options, so drop them and keep the era
+        if (type === "era" && enteredKeys !== "") {
+          context.set("enteredKeys", "")
+          return
+        }
+
         const textToUse = enteredKeys !== "" ? enteredKeys : segment.text
         const newValue = textToUse.slice(0, -1)
 

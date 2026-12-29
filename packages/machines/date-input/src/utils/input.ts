@@ -4,6 +4,7 @@ import * as dom from "../date-input.dom"
 import type { DateInputSchema, DateSegment } from "../date-input.types"
 import { IncompleteDate } from "./incomplete-date"
 import { isGregorianBC } from "./segments"
+import { matchTextSegment } from "./text-segment"
 import { getActiveDisplayValue, goToNextSegment, setDisplayValue } from "./validity"
 
 export function isNumberString(value: string) {
@@ -39,16 +40,17 @@ export function updateSegmentValue(
       const am = amPmFormatter.formatToParts(amDate).find((p) => p.type === "dayPeriod")?.value || "AM"
       const pm = amPmFormatter.formatToParts(pmDate).find((p) => p.type === "dayPeriod")?.value || "PM"
 
-      const lowerInput = input.toLowerCase()
-      if (am.toLowerCase().startsWith(lowerInput)) {
-        next = dv.set("dayPeriod", 0, placeholderValue)
-      } else if (pm.toLowerCase().startsWith(lowerInput)) {
-        next = dv.set("dayPeriod", 1, placeholderValue)
-      } else {
+      const match = matchTextSegment([am, pm], enteredKeys, input)
+      if (!match) return
+
+      next = dv.set("dayPeriod", match.index, placeholderValue)
+      setDisplayValue(ctx, index, next)
+      if (match.isPartial) {
+        context.set("enteredKeys", match.keys)
         break
       }
 
-      setDisplayValue(ctx, index, next)
+      context.set("enteredKeys", "")
       goToNextSegment(ctx)
       break
     }
@@ -57,23 +59,29 @@ export function updateSegmentValue(
 
       // Try to match input against formatted era names
       const eraFormatter = new DateFormatter(prop("locale"), { era: "short", timeZone: "UTC" })
-      const lowerInput = input.toLowerCase()
 
-      for (let i = 0; i < eras.length; i++) {
+      const labels = eras.map((era) => {
         // Year 2 stays clear of era start dates the formatter disagrees on (e.g. Meiji)
-        const eraDate = dv.toValue(placeholderValue).set({ era: eras[i], year: 2, month: 1, day: 1 }).toDate("UTC")
-        const formattedEra = eraFormatter.formatToParts(eraDate).find((p) => p.type === "era")?.value
-        if (formattedEra && formattedEra.toLowerCase().startsWith(lowerInput)) {
-          next = dv.set("era", eras[i], placeholderValue)
-          setDisplayValue(ctx, index, next)
-          if (isGregorianBC(dv) && !isGregorianBC(next)) {
-            // The era segment is about to be removed: focus the year now so its blur stays inside the control
-            dom.getSegmentElByType(ctx.scope, index, "year")?.focus({ preventScroll: true })
-          } else {
-            goToNextSegment(ctx)
-          }
-          break
-        }
+        const eraDate = dv.toValue(placeholderValue).set({ era, year: 2, month: 1, day: 1 }).toDate("UTC")
+        return eraFormatter.formatToParts(eraDate).find((p) => p.type === "era")?.value ?? ""
+      })
+
+      const match = matchTextSegment(labels, enteredKeys, input)
+      if (!match) return
+
+      next = dv.set("era", eras[match.index], placeholderValue)
+      setDisplayValue(ctx, index, next)
+      if (match.isPartial) {
+        context.set("enteredKeys", match.keys)
+        break
+      }
+
+      context.set("enteredKeys", "")
+      if (isGregorianBC(dv) && !isGregorianBC(next)) {
+        // The era segment is about to be removed: focus the year now so its blur stays inside the control
+        dom.getSegmentElByType(ctx.scope, index, "year")?.focus({ preventScroll: true })
+      } else {
+        goToNextSegment(ctx)
       }
       break
     }
